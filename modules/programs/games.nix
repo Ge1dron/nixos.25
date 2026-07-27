@@ -13,9 +13,10 @@ in
     environment.systemPackages = with pkgs; [
       (prismlauncher.override {
         jdks = [
+          temurin-bin-25
           temurin-bin-21
-          temurin-bin-8
           temurin-bin-17
+          temurin-bin-8
         ];
       })
       # Пакеты Steam и Gamescope
@@ -40,6 +41,7 @@ in
         dedicatedServer.openFirewall = true;
         extraCompatPackages = with pkgs; [
           proton-ge-bin
+          vpl-gpu-rt
         ];
       };
 

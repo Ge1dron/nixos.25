@@ -12,6 +12,7 @@ in
   config = lib.mkIf cfg.enable {
     environment.systemPackages = with pkgs;  [
       nodejs_24
+      ruby
     
       # Компиляторы и среды для матана
       gfortran13

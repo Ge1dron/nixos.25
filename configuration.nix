@@ -99,8 +99,8 @@ in
     alsa.enable = true;
     alsa.support32Bit = true;
     pulse.enable = true;
-    jack.enable = true;
-    wireplumber.enable = true; # Используется как менеджер сессий
+    # Если используете Bluetooth-наушники:
+    wireplumber.enable = true; 
   };
 
 
@@ -121,12 +121,13 @@ in
     ln -sfT /nix/.arduino/Arduino /home/leshii/Arduino
     chown leshii /home/leshii -R
   '';
+  # programs.adb.enable = true;
   # Define a user account. Don't forget to set a password with ‘passwd’.
   users.mutableUsers = false;
   users.users.leshii = {
     initialPassword = secrets.sudoPassword;
     isNormalUser = true;
-    extraGroups = [ "wheel" "dialout" "audio" "networkmanager" "video" ]; # Enable ‘sudo’ for the user.
+    extraGroups = [ "wheel" "dialout" "audio" "networkmanager" "video" "adbusers" ]; # Enable ‘sudo’ for the user.
     packages = with pkgs; [
       tree
     ];
@@ -170,6 +171,7 @@ in
     nftables
     iptables
 
+    android-tools
 
     mangohud
     samba
@@ -193,14 +195,14 @@ in
     htop
     fastfetch
 
-    ruby
     dotnet-sdk
     wezterm
     jetbrains-mono
     
     scrcpy
     qpwgraph
-    blender
+
+    /* blender */
 
     # KDE
     kdePackages.discover # Optional: Install if you use Flatpak or fwupd firmware update sevice
@@ -249,7 +251,6 @@ in
   # networking.firewall.allowedUDPPorts = [ ... ];
   # Or disable the firewall altogether.
   programs.mtr.enable = true;
-  networking.firewall.enable = false;
 
   # Copy the NixOS configuration file and link it from the resulting system
   # (/run/current-system/configuration.nix). This is useful in case you

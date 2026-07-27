@@ -8,6 +8,7 @@ in
   options.modules.programs.codeEditors = {
     enable = lib.mkEnableOption "Code editors configuration file";
   };
+  
   config = lib.mkIf cfg.enable {
     # ==== arduino ====
     /*
@@ -33,6 +34,7 @@ in
       };
     };
     */
+    
     # ==== Visual Studio Code ==== 
     programs.vscode = {
       enable = true;
@@ -47,18 +49,18 @@ in
         ms-vscode.hexeditor
         ms-vscode.cpptools
       ] ++ pkgs.vscode-utils.extensionsFromVscodeMarketplace [
-      {
-        name = "language-gas-x86";
-        publisher = "basdp";
-        version = "0.0.2";
-        sha256 = "PbXhOsoR0/5wXuFrzwCcauM1uGgfQoSRTj0gPVVZ4Kg=";
-      } 
-      {
-        name = "vscode-ollama";
-        publisher = "warm3snow";
-        version = "1.2.1";
-        sha256 = "rp7F0KU17BG1e18oB1/law0hnnxAn2MxqB3fvYcYXMA=";
-      }
+        {
+          name = "language-gas-x86";
+          publisher = "basdp";
+          version = "0.0.2";
+          sha256 = "PbXhOsoR0/5wXuFrzwCcauM1uGgfQoSRTj0gPVVZ4Kg=";
+        } 
+        {
+          name = "vscode-ollama";
+          publisher = "warm3snow";
+          version = "1.2.1";
+          sha256 = "rp7F0KU17BG1e18oB1/law0hnnxAn2MxqB3fvYcYXMA=";
+        }
       ];
     };
   };

@@ -19,12 +19,12 @@ in
 
   config = mkIf cfg.enable {
     environment.systemPackages = with pkgs; [
-      blender  # ← Просто устанавливаем blender без override
+      blender  
     ];
 
     environment.variables = {
       CUDA_PATH = mkIf cfg.nvidia.enable "${pkgs.cudatoolkit}";
-      HIP_PATH = mkIf cfg.amd.enable "${pkgs.rocmPackages.hip}";
+      HIP_PATH = mkIf cfg.amd.enable "${pkgs.rocmPackages.clr}";
     };
   };
 }

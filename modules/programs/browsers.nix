@@ -16,54 +16,6 @@ in
     ];
 
     programs = {
-      firefox = {
-        enable = true;
-        languagePacks = [ "en-US" "de" "fr" ];
-        preferences.status = "user";
-
-        preferences = {
-          "browser.startup.page" = 1; 
-          "browser.startup.homepage" = "https://duckduckgo.com";
-          "browser.newtabpage.enabled" = false; 
-        };
-
-        policies = { 
-          StartPage = "homepage";
-          OverrideFirstRunPage = "https://duckduckgo.com";
-
-          Homepage = {
-            URL = "https://duckduckgo.com";
-            Locked = true; # Измените на true, чтобы пользователь не мог случайно сбросить её в браузере
-            AdditionalUrls = [
-              "https://nixos.org"
-            ];
-          };
-          ExtensionSettings = {
-            # uBlock Origin
-            "uBlock0@raymondhill.net" = {
-              install_url = "https://mozilla.org";
-              installation_mode = "force_installed";
-            };
-            # Dark Reader
-            "addon@darkreader.org" = {
-              install_url = "https://mozilla.org";
-              installation_mode = "force_installed";
-            };
-            # TWP - Translate Web Pages
-            "{76d0fe7a-522b-4fd0-a7e1-9ddf9278da91}" = {
-              install_url = "https://mozilla.org";
-              installation_mode = "force_installed";
-            };
-            # Vimium
-            "{d7742d87-e61d-4027-b72b-a74ab4ee60df}" = {
-              install_url = "https://mozilla.org";
-              installation_mode = "force_installed";
-            };
-          };
-        };
-      };
-
-
       chromium = {
         enable = true;
         

@@ -1,6 +1,13 @@
-{ config, lib, pkgs, ... }: {
+{
+  config,
+  lib,
+  pkgs,
+  ...
+}:
+{
   imports = [
-    ./ai.nix
+    ./ai-nvidia.nix
+    ./ai-rocm.nix
     ./blender.nix
     ./browsers.nix
     ./cremniy.nix
@@ -9,12 +16,13 @@
     ./git.nix
     ./lang.nix
   ];
-    
+
   modules.programs = {
     cremniy.enable = false;
     games.enable = true;
     browsers.enable = true;
-    ai.enable = true;
+    ai-nvidia.enable = false;
+    ai-rocm.enable = true;
     git.enable = true;
     codeEditors.enable = true;
     lang.enable = true;
@@ -22,9 +30,9 @@
   custom.blender = {
     enable = true;
     nvidia = {
-      enable = true;
-      optix = true;  
+      enable = false;
+      optix = false;
     };
-    amd.enable = false;  
+    amd.enable = true;
   };
 }

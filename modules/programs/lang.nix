@@ -29,33 +29,12 @@ in
       avra
       arduino-ide
       arduino-cli
-      avrdude     
-
-      # graphics libraries 
-      python3Packages.glad  
-      glfw.dev          
-      glew.dev
-      freeglut.dev    
-      libGLU.dev
-      libglvnd.dev    
-      faad2.dev       
-
+      avrdude      
+      
       # Веб разработка
       hugo
       go
       caddy
     ];
-    environment.sessionVariables = {
-      CPATH = "/run/current-system/sw/include";
-      C_INCLUDE_PATH = "/run/current-system/sw/include";
-      CPLUS_INCLUDE_PATH = "/run/current-system/sw/include";
-      LIBRARY_PATH = "/run/current-system/sw/lib";
-      CMAKE_PREFIX_PATH = "/run/current-system/sw";
-
-      # Исправленная строка: принудительно задаем как список путей
-      LD_LIBRARY_PATH = pkgs.lib.mkForce [ "/run/current-system/sw/lib" ];
-    };
-    # Принудительно вытаскиваем заголовочные файлы (.h) в /run/current-system/sw/include
-    environment.pathsToLink = [ "/include" ];
   };
 }

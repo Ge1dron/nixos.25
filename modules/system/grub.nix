@@ -11,7 +11,7 @@ let
       owner = "Gabbar-v7";
       repo = "KawaiiGRUB";
       rev = "master";
-      sha256 = "sha256-vc6u93odDXVWBAAAi+r9fGlBp0qiVzzXy8IL6H8WLjo=";
+      sha256 = "sha256-3/4b3IyyJ2pAT54ndxvewTtqgMqkfG0HAq+qDNBceMA=";
     };
     installPhase = "mkdir -p $out && cp -r ./* $out/";
   };
@@ -57,7 +57,7 @@ in
           
           menuentry "UEFI Firmware Settings" --class efi {
             fwsetup
-          }
+         }
         '';
       };
     };

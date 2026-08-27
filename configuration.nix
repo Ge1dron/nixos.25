@@ -2,33 +2,42 @@
 # your system. Help is available in the configuration.nix(5) man page, on
 # https://search.nixos.org/options and in the NixOS manual (`nixos-help`).
 
-{ config, lib, pkgs, ... }:
+{
+  config,
+  lib,
+  pkgs,
+  ...
+}:
 
-let  
+let
   secrets = import ./secrets.nix;
 
   unstable = import (builtins.fetchTarball {
     url = "https://github.com/NixOS/nixpkgs/archive/nixpkgs-unstable.tar.gz";
-  }) {};
+  }) { };
 in
 
 {
-  imports = [ 
+  imports = [
     ./modules
     ./hardware-configuration.nix
   ];
 
+  nix.settings.experimental-features = [
+    "nix-command"
+    "flakes"
+  ];
 
-  nix.settings.experimental-features = [ "nix-command" "flakes" ];
-
+  services.displayManager.defaultSession = lib.mkForce "plasma";
   programs.dms-shell.enable = true;
+  nixpkgs.config.allowUnfree = true;
 
   # programs.hyprland.settings = {
   #   decoration = {
   #     rounding = 12;
   #     active_opacity = 0.9;
   #     inactive_opacity = 0.8;
-      
+
   #     blur = {
   #       enabled = true;
   #       size = 6;
@@ -50,7 +59,7 @@ in
   # Use the systemd-boot EFI boot loader.
   # boot.loader.efi.canTouchEfiVariables = true;
 
-  # networking.hostName = "nixos"; # Define your hostname.
+  networking.hostName = "Forasst"; # Define your hostname.
 
   # Configure network connections interactively with nmcli or nmtui.
 
@@ -62,6 +71,10 @@ in
   # networking.proxy.noProxy = "127.0.0.1,localhost,internal.domain";
 
   # Select internationalisation properties.
+  i18n.supportedLocales = [
+    "en_US.UTF-8/UTF-8"
+    "ru_RU.UTF-8/UTF-8"
+  ];
   # i18n.defaultLocale = "en_US.UTF-8";
   # console = {
   #   font = "Lat2-Terminus16";
@@ -81,8 +94,9 @@ in
   # services.xserver.xkb.layout = "us";
   # services.xserver.xkb.options = "eurosign:e,caps:escape";
   # services.xserver.displayManager.lightdm.enable = true;
-  services.xserver.enable = true;
-
+  services.xserver = {
+    enable = true;
+  };
 
   # ==== Bluetooth ====
 
@@ -100,26 +114,34 @@ in
     alsa.support32Bit = true;
     pulse.enable = true;
     # Если используете Bluetooth-наушники:
-    wireplumber.enable = true; 
+    wireplumber.enable = true;
   };
-
 
   # Enable touchpad support (enabled default in most desktopManager).
   # services.libinput.enable = true;
 
-  /*ln -sfT /nix/ollamaModels/models /var/lib/ollama/models/*/
+  # ln -sfT /nix/ollamaModels/models /var/lib/ollama/models/
   system.activationScripts.restore = ''
-    ln -sfT /nix/book\ and\ info /home/leshii/Books\ and\ info
-    ln -sfT /nix/wine /home/leshii/.wine
-    ln -sfT /nix/Steam /home/leshii/.local/share/Steam
-    ln -sfT /nix/.steam /home/leshii/.steam
-    ln -sfT /nix/config /home/leshii/.config
-    ln -sfT /nix/.ssh /home/leshii/.ssh
-    ln -sfT /nix/.ollama/ /var/lib/ollama
-    ln -sfT /nix/.arduino/.arduino15 ~/.arduino15
-    ln -sfT /nix/.arduino/.arduinoIDE /home/leshii/.arduinoIDE
-    ln -sfT /nix/.arduino/Arduino /home/leshii/Arduino
-    chown leshii /home/leshii -R
+    # 1. Создаем необходимые родительские папки
+    mkdir -p /home/leshii/.local/share
+    mkdir -p /var/lib
+
+    # 2. Удаляем старое и сразу создаем ссылки (со всеми вашими табами)
+    rm -rf "/home/leshii/Books and info"         && ln -sfT /nix/book\ and\ info      /home/leshii/Books\ and\ info
+    rm -rf /home/leshii/.wine                    && ln -sfT /nix/wine                 /home/leshii/.wine
+    rm -rf /home/leshii/.local/share/Steam       && ln -sfT /nix/Steam                /home/leshii/.local/share/Steam
+    rm -rf /home/leshii/.steam                   && ln -sfT /nix/.steam               /home/leshii/.steam
+    rm -rf /home/leshii/.config                  && ln -sfT /nix/config               /home/leshii/.config
+    rm -rf /home/leshii/.local                   && ln -sfT /nix/.local               /home/leshii/.local
+    rm -rf /home/leshii/.ssh                     && ln -sfT /nix/.ssh                 /home/leshii/.ssh
+    rm -rf /var/lib/ollama                       && ln -sfT /nix/.ollama              /var/lib/ollama
+    rm -rf /home/leshii/.arduino15               && ln -sfT /nix/.arduino/.arduino15  /home/leshii/.arduino15
+    rm -rf /home/leshii/.arduinoIDE              && ln -sfT /nix/.arduino/.arduinoIDE /home/leshii/.arduinoIDE
+    rm -rf /home/leshii/Arduino                  && ln -sfT /nix/.arduino/Arduino     /home/leshii/Arduino
+
+    # 3. Выставляем права (учтите, что на больших папках это займет время)
+    chown leshii:users /home/leshii -R
+    chown ollama:ollama /var/lib/ollama
   '';
   # programs.adb.enable = true;
   # Define a user account. Don't forget to set a password with ‘passwd’.
@@ -127,7 +149,14 @@ in
   users.users.leshii = {
     initialPassword = secrets.sudoPassword;
     isNormalUser = true;
-    extraGroups = [ "wheel" "dialout" "audio" "networkmanager" "video" "adbusers" ]; # Enable ‘sudo’ for the user.
+    extraGroups = [
+      "wheel"
+      "dialout"
+      "audio"
+      "networkmanager"
+      "video"
+      "adbusers"
+    ]; # Enable ‘sudo’ for the user.
     packages = with pkgs; [
       tree
     ];
@@ -138,8 +167,7 @@ in
   programs.niri.enable = true;
   # List packages installed in system profile.
   # You can use https://search.nixos.org/ to find more packages (and options).
-  
-  
+
   # ==== htop ====
   programs = {
     htop = {
@@ -155,15 +183,27 @@ in
         show_cpu_frequency = true;
         show_gpu_frequency = true;
 
-        left_meters = [ "LeftCPUs2" "Memory" "Swap" "DiskIO" "Tasks" "LoadAverage" "GPUTemperature"];
-        right_meters = [ "RightCPUs2" "GPU" "Tasks" "LoadAverage" "CPUTemperature" ];
+        left_meters = [
+          "LeftCPUs2"
+          "Memory"
+          "Swap"
+          "DiskIO"
+          "Tasks"
+          "LoadAverage"
+          "GPUTemperature"
+        ];
+        right_meters = [
+          "RightCPUs2"
+          "GPU"
+          "Tasks"
+          "LoadAverage"
+          "CPUTemperature"
+        ];
       };
     };
-  };  
+  };
 
-
-
-  environment.systemPackages = with pkgs;  [
+  environment.systemPackages = with pkgs; [
     vim # Do not forget to add an editor to edit configuration.nix! The Nano editor is also installed by default.
     wget
 
@@ -183,11 +223,14 @@ in
 
     libreoffice
 
-    kdePackages.bluez-qt      # Библиотека для связи Plasma с Bluetooth
-    kdePackages.bluedevil     # Сам апплет Bluetooth
+    kdePackages.bluez-qt # Библиотека для связи Plasma с Bluetooth
+    kdePackages.bluedevil # Сам апплет Bluetooth
     alacritty
     fuzzel
 
+    nixfmt-rfc-style
+    ripgrep # Для Telescope
+    fd # Для Telescope (альтернатива `find`)
 
     telegram-desktop
     discord
@@ -197,12 +240,11 @@ in
 
     dotnet-sdk
     wezterm
-    jetbrains-mono
-    
+
     scrcpy
     qpwgraph
 
-    /* blender */
+    # blender
 
     # KDE
     kdePackages.discover # Optional: Install if you use Flatpak or fwupd firmware update sevice
@@ -225,14 +267,14 @@ in
     catppuccin-gtk
     catppuccin-kvantum
     papirus-icon-theme
-      
+
     # Компоненты интерфейса
-    waybar        # Стандартная и мощная панель
-    awww          # Для обоев с анимацией
+    waybar # Стандартная и мощная панель
+    awww # Для обоев с анимацией
     swaynotificationcenter # Уведомления как на скриншоте
     rofi # Меню запуска приложений
   ];
-  # 
+  #
 
   # Some programs need SUID wrappers, can be configured further or are
   # started in user sessions.

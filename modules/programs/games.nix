@@ -10,6 +10,24 @@ in
   };
 
   config = lib.mkIf cfg.enable {
+    users.groups.input.members = [ "qemu-libvirtd" ];
+
+    virtualisation.libvirtd = {
+      enable = true;
+      qemu.verbatimConfig = ''
+        cgroup_device_acl = [
+          "/dev/null", "/dev/full", "/dev/zero",
+          "/dev/random", "/dev/urandom",
+          "/dev/ptmx", "/dev/kvm", "/dev/kqemu",
+          "/dev/rtc", "/dev/hpet", "/dev/sev",
+          # Твоя клавиатура ASUS
+          "/dev/input/by-id/usb-ASUSTeK_ROG_STRIX_SCOPE_RX-event-kbd",
+          # Твоя оптическая мышь
+          "/dev/input/by-id/usb-30fa_USB_Optical_Mouse-event-mouse"
+        ]
+      '';
+    };
+    
     environment.systemPackages = with pkgs; [
       (prismlauncher.override {
         jdks = [
@@ -19,9 +37,8 @@ in
           temurin-bin-8
         ];
       })
-      # Пакеты Steam и Gamescope
-      steam
-      gamescope
+      
+      # Пакеты Steam и Wine (Убрали gamescope и steam отсюда)
       gamescope-wsi
 
       # wine
@@ -48,7 +65,7 @@ in
       gamemode.enable = true;
 
       gamescope = {
-        enable = true;
+        enable = false;
         capSysNice = true;
       };
     };
@@ -56,6 +73,9 @@ in
     # === Переменные окружения ===
     environment.sessionVariables = {
       DOTNET_ROOT = "${pkgs.dotnet-sdk}/share/dotnet";
+
+      XKB_DEFAULT_LAYOUT = "us,ru";
+      XKB_DEFAULT_OPTIONS = "grp:alt_shift_toggle";  
     };
   };
 }

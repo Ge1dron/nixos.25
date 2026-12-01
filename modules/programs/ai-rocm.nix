@@ -8,6 +8,8 @@
 let
   cfg = config.modules.programs.ai;
   ollamaModels = [
+    # models NVIDIA
+    "nemotron-3.5-bolt:e4b"
     # models deepseek
     "deepseek-r1:1.5b"
     "deepseek-r1:8b"
@@ -22,9 +24,8 @@ let
   ];
 in
 {
-  options.modules.programs.ai.enable = lib.mkEnableOption "AI stack";
-
-  config = lib.mkIf cfg.enable {
+  options.modules.programs.ai-rocm.enable = lib.mkEnableOption "AI stack for AMD GPU";
+  config = lib.mkIf config.modules.programs.ai-rocm.enable {
     environment.variables = {
       OLLAMA_MODELS = "/nix/.ollama/models";
     };
@@ -36,7 +37,7 @@ in
     users.groups.open-webui = { };
 
     services.open-webui = {
-      enable = true;
+      enable = false;
       host = "127.0.0.1";
       port = 8080;
       stateDir = "/nix/open-webui";
@@ -65,7 +66,7 @@ in
       environmentVariables = {
         OLLAMA_NUM_PARALLEL = "2";
 
-        HSA_OVERRIDE_GFX_VERSION = "10.3.0";
+        HSA_OVERRIDE_GFX_VERSION = "11.0.0";
       };
       loadModels = ollamaModels;
     };

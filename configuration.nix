@@ -31,6 +31,7 @@ in
   services.displayManager.defaultSession = lib.mkForce "plasma";
   programs.dms-shell.enable = true;
   nixpkgs.config.allowUnfree = true;
+  nixpkgs.config.problems.handlers.posthog.broken = "warn";
 
   # programs.hyprland.settings = {
   #   decoration = {
@@ -75,12 +76,22 @@ in
     "en_US.UTF-8/UTF-8"
     "ru_RU.UTF-8/UTF-8"
   ];
-  # i18n.defaultLocale = "en_US.UTF-8";
+  i18n.defaultLocale = "en_US.UTF-8";
   # console = {
   #   font = "Lat2-Terminus16";
   #   keyMap = "us";
   #   useXkbConfig = true; # use xkb.options in tty.
   # };
+  i18n.inputMethod = {
+    enable = true;
+    type = "ibus";
+  };
+
+  environment.sessionVariables = {
+    QT_IM_MODULE = "ibus";
+    GTK_IM_MODULE = "ibus";
+    XMODIFIERS = "@im=ibus";
+  };
 
   # Enable the X11 windowing system.
 
@@ -127,7 +138,8 @@ in
     mkdir -p /var/lib
 
     # 2. Удаляем старое и сразу создаем ссылки (со всеми вашими табами)
-    rm -rf "/home/leshii/Books and info"         && ln -sfT /nix/book\ and\ info      /home/leshii/Books\ and\ info
+    rm -rf /home/leshii/programs                 && ln -sfT /nix/programs             /home/leshii/programs
+    rm -rf /home/leshii/Books\ and\ info         && ln -sfT /nix/book\ and\ info      /home/leshii/Books\ and\ info
     rm -rf /home/leshii/.wine                    && ln -sfT /nix/wine                 /home/leshii/.wine
     rm -rf /home/leshii/.local/share/Steam       && ln -sfT /nix/Steam                /home/leshii/.local/share/Steam
     rm -rf /home/leshii/.steam                   && ln -sfT /nix/.steam               /home/leshii/.steam
@@ -143,6 +155,33 @@ in
     chown leshii:users /home/leshii -R
     chown ollama:ollama /var/lib/ollama
   '';
+  systemd.services.virt-secret-init-encryption.enable = false;
+
+  powerManagement.enable = true;
+
+  swapDevices = [
+    {
+      device = "/nix/swapfile";
+      size = 16384;
+
+      options = [
+        "defaults"
+        "nofail"
+      ];
+    }
+  ];
+
+  zramSwap.enable = false;
+
+  boot.resumeDevice = "/dev/disk/by-uuid/95c7d34f-c6e2-44a2-ab2f-567488b74dff";
+
+  boot.kernelParams = [ "resume_offset=720896" ];
+
+  systemd.tmpfiles.rules = [
+    "d /var/lib/libvirt 0755 root root - -"
+    "L+ /var/lib/libvirt/secrets - - - - /nix/persist/var/lib/libvirt/secrets"
+  ];
+
   # programs.adb.enable = true;
   # Define a user account. Don't forget to set a password with ‘passwd’.
   users.mutableUsers = false;
@@ -219,7 +258,6 @@ in
 
     # PCB
     qucs-s
-    kicad
 
     libreoffice
 

@@ -12,12 +12,15 @@
     ./browsers.nix
     ./cremniy.nix
     ./codeEditors.nix
+    ./incy.nix
     ./games.nix
     ./git.nix
     ./lang.nix
+    ./kicad.nix
   ];
 
   modules.programs = {
+    incy.enable = false;
     cremniy.enable = false;
     games.enable = true;
     browsers.enable = true;
@@ -26,6 +29,7 @@
     git.enable = true;
     codeEditors.enable = true;
     lang.enable = true;
+    kicad.enable = true;
   };
   custom.blender = {
     enable = true;

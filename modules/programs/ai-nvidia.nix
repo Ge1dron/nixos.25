@@ -57,9 +57,9 @@ let
   ];
 in
 {
-  options.modules.programs.ai.enable = lib.mkEnableOption "AI stack";
+  options.modules.programs.ai-nvidia.enable = lib.mkEnableOption "AI stack for NVidia";
 
-  config = lib.mkIf cfg.enable {
+  config = lib.mkIf config.modules.programs.ai-nvidia.enable {
     environment.variables = {
       OLLAMA_MODELS = "/nix/.ollama/models";
     };
